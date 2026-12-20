@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jocelyn Paid System</title>
+<style id="pageStyle">@page{size:80mm 40mm;margin:0}</style>
+<style>
+:root{--bg:#f1f3f9;--panel:#fff;--ink:#141b2d;--muted:#66728a;--line:#e2e7f0;--brand:#4b5bd6;--brand2:#e8ebff;--brandink:#323fa8;--green:#14804f;--greenbg:#e2f6ea;--amber:#98590a;--amberbg:#fff2d6;--red:#c0392b;--redbg:#fdecec;--teal:#0b6b66;--tealbg:#dcf4f1;--shadow:0 1px 2px #1b264a0f,0 8px 24px #1b264a0b;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--brand);color:#fff;font-weight:650;transition:filter .12s,transform .05s,background .12s;white-space:nowrap}
+button:hover:not(:disabled){filter:brightness(1.07)}button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#eaeef7;color:#2f3b57}.outline{background:#fff;color:#3d4a66;border:1px solid var(--line)}.outline:hover:not(:disabled){background:#f6f8fc;filter:none}
+.danger{background:var(--redbg);color:var(--red)}.success{background:var(--green)}.small{padding:6px 10px;font-size:12px;border-radius:8px}
+.muted{color:var(--muted)}.tiny{font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* layout: full width */
+.app{display:flex;min-height:100vh;width:100%}
+.sidebar{width:228px;background:linear-gradient(180deg,#141d36,#1b2748);color:#dbe2f5;padding:20px 12px;display:flex;flex-direction:column;gap:20px;flex-shrink:0;position:sticky;top:0;height:100vh;transition:width .15s}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.brandmark{background:linear-gradient(135deg,#7f8cff,#5163e6);border-radius:11px;width:34px;height:34px;display:grid;place-items:center;color:#fff;font-weight:900;flex-shrink:0}
+.nav{display:grid;gap:4px}
+.nav button{background:transparent;color:#a9b5d1;text-align:left;font-weight:600;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.nav button .ic{width:20px;text-align:center;opacity:.9}
+.nav button.active{background:#2c3a62;color:#fff;box-shadow:inset 3px 0 0 #8c97ff}.nav button:hover{background:#26335a;color:#fff;filter:none}
+.sidefoot{margin-top:auto;color:#7f8caa;font-size:11px;padding:8px}
+.app.sidebar-collapsed .sidebar{width:64px;padding:18px 8px}
+.app.sidebar-collapsed .brand span,.app.sidebar-collapsed .nav .navtxt,.app.sidebar-collapsed .sidefoot{display:none}
+.app.sidebar-collapsed .brand{justify-content:center;padding:0}.app.sidebar-collapsed .nav button{justify-content:center;padding:10px 0}
+.main{min-width:0;flex:1;width:100%}
+.topbar{height:60px;background:#ffffffeb;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5;gap:12px}
+.topbar strong{font-size:15px}
+.content{width:100%;max-width:none;margin:0;padding:18px 20px 48px}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.pagehead h1{font-size:23px;margin:0 0 2px;letter-spacing:-.02em}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card{padding:15px 16px;display:flex;gap:12px;align-items:flex-start}
+.card .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--brand2);color:var(--brandink);flex-shrink:0}
+.card .ico.g{background:var(--greenbg);color:var(--green)}.card .ico.a{background:var(--amberbg);color:var(--amber)}.card .ico.r{background:var(--redbg);color:var(--red)}.card .ico.t{background:var(--tealbg);color:var(--teal)}
+.card .klabel{color:var(--muted);font-size:12px;font-weight:650}.card .kvalue{font-size:26px;font-weight:800;line-height:1.15;margin:2px 0;letter-spacing:-.02em}.card .hint{font-size:11px;color:var(--muted)}
+.panel{padding:16px;margin-bottom:14px}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.panelhead h2{font-size:15px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.panel{margin-bottom:0}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-bottom:14px}.two>.panel{margin-bottom:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters input,.filters select,.loginbox input,.field select,.field input[type=date]{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:140px;outline:none}
+.filters input:focus,.filters select:focus,.loginbox input:focus{border-color:var(--brand);box-shadow:0 0 0 3px #4b5bd626}
+.filters input[type=search],.filters .grow{flex:1;min-width:220px}
+.check{display:flex;gap:8px;align-items:center;cursor:pointer;user-select:none}.check input{accent-color:var(--brand);width:16px;height:16px;min-width:0}
+/* racks */
+.rackbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.rackbar button{background:#f0f3fa;color:#41506c;border:1px solid #e1e6f1;padding:7px 11px;font-size:12px;display:flex;gap:6px;align-items:center}
+.rackbar button i{font-style:normal;font-size:10px;background:#dfe5f3;border-radius:99px;padding:1px 6px;color:#4d5b77}
+.rackbar button.selected{background:var(--brand);color:#fff;border-color:var(--brand)}.rackbar button.selected i{background:#ffffff33;color:#fff}
+.racktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.tile{background:#f7f9fd;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 11px;text-align:left;font-weight:500}
+.tile:hover:not(:disabled){background:#eef1fb;filter:none}
+.tile b{font-size:16px;letter-spacing:-.01em}.tile .tl{display:flex;justify-content:space-between;align-items:baseline}.tile .tn{font-size:11px;color:var(--muted)}
+.tile[data-rack=Unassigned]{grid-column:span 2}.tile.empty0{opacity:.45}.tile.finished{background:var(--greenbg);border-color:#bfe8d1}
+.bar{height:7px;background:#e8ecf6;border-radius:99px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .25s}
+.tile.finished .bar span,.bar.big span.ok{background:var(--green)}
+.bar.big{height:12px}
+/* tables */
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:calc(100vh - 330px);min-height:140px;background:#fff}
+.tablewrap.free{max-height:none}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #edf0f6;vertical-align:middle}
+th{background:#f7f9fc;color:#67748c;font-size:11px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0;z-index:1;white-space:nowrap}
+td{font-size:12.5px}tbody tr:hover td{background:#fafbff}tr:last-child td{border-bottom:0}
+tr.done td{opacity:.5}tr.sel td{background:#eef1ff}
+td .prod{font-weight:700;font-size:13px}
+.qty{font-weight:800;font-size:15px;min-width:30px;display:inline-block;text-align:center}.qty.multi{background:#ffe6a3;color:#7a4a00;padding:2px 9px;border-radius:7px}
+.pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:750;background:#eceff6;color:#526078;white-space:nowrap}
+.pill.good{background:var(--greenbg);color:var(--green)}.pill.warn{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}.pill.rj{background:var(--brand2);color:var(--brandink)}.pill.rb{background:var(--tealbg);color:var(--teal)}
+.rackpill{font-size:13px;padding:4px 10px;font-weight:850;letter-spacing:.02em}
+.empty{text-align:center;padding:32px;color:var(--muted)}
+.pagination{display:flex;justify-content:space-between;align-items:center;padding-top:12px;gap:10px;flex-wrap:wrap}
+/* dropzone */
+.dropzone{border:2px dashed #bcc6e0;border-radius:16px;background:linear-gradient(180deg,#fbfcff,#f4f6fd);padding:30px 20px;text-align:center;cursor:pointer;transition:.15s}
+.dropzone:hover,.dropzone.drag,.dropzone:focus-visible{border-color:var(--brand);background:#eef0ff;outline:none}
+.dropzone .dzi{width:54px;height:54px;border-radius:16px;background:var(--brand2);color:var(--brand);display:grid;place-items:center;margin:0 auto 10px;font-size:26px;font-weight:800}
+.dropzone b{font-size:16px}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.staged{display:grid;gap:8px;margin-top:12px}
+.sfile{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.sfile .nm{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sfile select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.statusline{margin-top:10px;color:var(--muted);font-size:12.5px}.statusline.ok{color:var(--green);font-weight:650}.statusline.err{color:var(--red);font-weight:650}
+.warningnote{background:var(--amberbg);color:#7a4d0c;padding:10px 12px;border-radius:10px;font-size:12px;margin:12px 0 0}
+.infonote{background:var(--brand2);color:var(--brandink);padding:10px 12px;border-radius:10px;font-size:12px;margin:10px 0}
+.field{display:grid;gap:4px}.field label{font-size:12px;font-weight:700;color:#44516b}
+.setgrid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:20px;align-items:start}
+.setcol{display:grid;gap:11px}
+.folderbox{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbff;margin-bottom:10px;flex-wrap:wrap}
+.folderbox .fi{width:40px;height:40px;border-radius:11px;background:var(--brand2);display:grid;place-items:center;font-size:19px}
+.folderbox .fx{flex:1;min-width:200px}
+/* save badge */
+.savebadge{display:inline-flex;gap:6px;align-items:center;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:700;background:#eceff6;color:#55627c}
+.savebadge.ok{background:var(--greenbg);color:var(--green)}.savebadge.warn{background:var(--amberbg);color:var(--amber)}
+/* login */
+.login{position:fixed;inset:0;background:radial-gradient(1200px 600px at 20% 0%,#dfe4ff,transparent),#f1f3f9;display:grid;place-items:center;z-index:20}
+.loginbox{width:min(390px,calc(100% - 30px));background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
+.loginbox h1{font-size:22px;margin:12px 0 3px}.loginbox input{width:100%;margin:7px 0}.loginbox button{width:100%;margin-top:10px;padding:11px}
+.toast{position:fixed;right:20px;bottom:20px;background:#18233d;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px #0004;z-index:50;max-width:380px}
+.dropveil{position:fixed;inset:0;background:#4b5bd6d9;color:#fff;display:none;place-items:center;z-index:40;font-size:26px;font-weight:800;text-align:center;pointer-events:none}.dropveil.show{display:grid}.dropveil small{display:block;font-size:14px;font-weight:500;opacity:.9;margin-top:6px}
+.printarea{display:none}
+/* ===== sticker label (shared by preview and print) ===== */
+.label{--w:80mm;--h:40mm;--k:1;width:var(--w);height:var(--h);padding:calc(1.8mm*var(--k)) calc(2.2mm*var(--k));display:flex;flex-direction:column;gap:calc(.9mm*var(--k));background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;overflow:hidden;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.label.bordered{border:.3mm solid #000;border-radius:1.2mm}
+.lb-top{display:flex;gap:calc(2mm*var(--k));height:calc(10.5mm*var(--k));flex:none}
+.lb-rack em{font-style:normal;font-size:calc(7.5pt*var(--k));font-weight:800;letter-spacing:.04em;margin-top:calc(.4mm*var(--k))}.lb-rack{background:#000;color:#fff;min-width:calc(15mm*var(--k));padding:0 calc(1.5mm*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:calc(19pt*var(--k));letter-spacing:.02em;border-radius:calc(1.3mm*var(--k));line-height:1}
+.lb-id{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(.4mm*var(--k))}
+.lb-order{font-size:calc(11pt*var(--k));font-weight:900;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05}
+.lb-buyer{font-size:calc(7.5pt*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.lb-qty{flex:none;min-width:calc(13mm*var(--k));border:calc(.45mm*var(--k)) solid #000;border-radius:calc(1.3mm*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0 calc(1mm*var(--k))}
+.lb-qty small{font-size:calc(5pt*var(--k));font-weight:800;letter-spacing:.12em}.lb-qty b{font-size:calc(17pt*var(--k));font-weight:900}
+.lb-qty.multi{background:#000;color:#fff}
+.lb-prod{flex:none;font-size:calc(11.5pt*var(--k));font-weight:800;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;word-break:break-word}
+.label.nobar .lb-prod{font-size:calc(15pt*var(--k));-webkit-line-clamp:3;line-clamp:3;flex:1}
+.lb-meta{flex:none;display:flex;justify-content:space-between;gap:calc(2mm*var(--k));font-size:calc(6.3pt*var(--k));border-top:calc(.25mm*var(--k)) solid #000;padding-top:calc(.7mm*var(--k));white-space:nowrap;line-height:1.1}
+.lb-meta span{overflow:hidden;text-overflow:ellipsis}.lb-meta .sku{font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace}
+.lb-bar{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;padding-top:calc(.6mm*var(--k))}
+.lb-bar svg{width:100%;flex:1 1 0;min-height:0;max-height:calc(15mm*var(--k));display:block}
+.lb-bar .bt{flex:none;font-size:calc(5.8pt*var(--k));letter-spacing:.14em;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.1;margin-top:calc(.3mm*var(--k))}
+.paper{background:repeating-conic-gradient(#e9edf6 0 25%,#f5f7fc 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;place-items:center;min-height:240px;overflow:auto}
+.paper .label{box-shadow:0 6px 24px #1b264a33;zoom:2.6}
+@media(max-width:1100px){.two,.grid2,.setgrid{grid-template-columns:1fr}.tablewrap{max-height:none}}
+@media(max-width:900px){.sidebar{width:64px;padding:18px 8px}.brand span,.nav .navtxt,.sidefoot{display:none}.brand{justify-content:center;padding:0}.nav button{justify-content:center;padding:10px 0}}
+@media(max-width:600px){.topbar{padding:0 12px}.content{padding:12px 10px 40px}.cards{grid-template-columns:repeat(2,1fr);gap:8px}.card{padding:11px}.card .ico{display:none}.card .kvalue{font-size:21px}.sidebar{width:54px}.topbar .muted{display:none}.sfile{grid-template-columns:1fr auto}.paper .label{zoom:1.6}}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  .app,.login,.toast,.dropveil{display:none!important}
+  .printarea{display:block!important}
+  .printarea .label{break-after:page;page-break-after:always;zoom:1!important;box-shadow:none}
+  .printarea .label:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<div id="login" class="login"><div class="loginbox"><div class="brandmark">J</div><h1>Jocelyn Paid System</h1><div class="muted">Operator sign in</div><form id="loginForm"><input id="username" placeholder="Username" autocomplete="username" value="operator" required><input id="password" type="password" placeholder="Password" autocomplete="current-password" value="operator123" required><button type="submit">Sign in</button></form><p class="tiny muted">Initial local login: operator / operator123. Change it in Settings after signing in.</p></div></div>
+
+<div class="app" id="app" hidden>
+<aside class="sidebar"><div class="brand"><div class="brandmark">J</div><span>Jocelyn Paid</span></div><nav class="nav">
+<button class="active" data-page="dashboard" title="Dashboard"><span class="ic">⌂</span><span class="navtxt">Dashboard</span></button>
+<button data-page="pick" title="Rack Picking"><span class="ic">▤</span><span class="navtxt">Rack Picking</span></button>
+<button data-page="checks" title="Order Checks"><span class="ic">✓</span><span class="navtxt">Order Checks</span></button>
+<button data-page="history" title="Pick History"><span class="ic">◷</span><span class="navtxt">Pick History</span></button>
+<button data-page="settings" title="Settings &amp; Data"><span class="ic">⚙</span><span class="navtxt">Settings &amp; Data</span></button>
+</nav><div class="sidefoot">Local browser storage<br>Daily JSON history files</div></aside>
+<main class="main"><header class="topbar"><div class="toolbar"><button class="outline small" id="sidebarToggle" aria-label="Collapse or expand sidebar" title="Collapse or expand sidebar">☰</button><strong id="topTitle">Dashboard</strong></div><div class="toolbar"><span class="muted tiny" id="dataStatus">No data loaded</span><button class="savebadge" id="saveBadge" title="History file status">History in browser</button><button class="secondary small" id="logout">Log out</button></div></header>
+<div class="content">
+
+<section id="page-dashboard" class="page">
+<div class="pagehead"><div><h1>Dashboard</h1><div class="muted">Paid orders ready for picking and packing</div></div><div class="toolbar"><button class="outline" onclick="go('settings')">Import files</button><button onclick="go('pick')">Start picking</button></div></div>
+<div class="cards">
+<div class="card"><div class="ico">▤</div><div><div class="klabel">Eligible orders</div><div class="kvalue" id="kOrders">0</div><div class="hint">Paid, not cancelled / shipped</div></div></div>
+<div class="card"><div class="ico t">⬚</div><div><div class="klabel">Units to pick</div><div class="kvalue" id="kItems">0</div><div class="hint">Total eligible quantity</div></div></div>
+<div class="card"><div class="ico g">✓</div><div><div class="klabel">Units picked</div><div class="kvalue" id="kPicked">0</div><div class="hint">All time, saved on this browser</div></div></div>
+<div class="card"><div class="ico g">◷</div><div><div class="klabel">Picked today</div><div class="kvalue" id="kToday">0</div><div class="hint" id="kTodayHint">Units today</div></div></div>
+<div class="card"><div class="ico a">!</div><div><div class="klabel">Data issues</div><div class="kvalue" id="kIssues">0</div><div class="hint">Missing orders + quantity mismatches</div></div></div>
+</div>
+<div class="two"><div class="panel"><div class="panelhead"><h2>Picking progress</h2><span class="muted tiny" id="progressText">0%</span></div><div class="bar big"><span id="progressBar" style="width:0%"></span></div><p class="muted tiny" id="progressDesc">Drop both CSV files anywhere on this page to begin.</p><div class="panelhead" style="margin-top:14px"><h2>Latest pick activity</h2><button class="outline small" onclick="go('history')">View history</button></div><div id="recentPicks" class="empty">No picking activity yet.</div></div>
+<div class="panel"><div class="panelhead"><h2>Racks</h2><span class="muted tiny">Select a rack to pick</span></div><div class="racktiles" id="dashRacks"></div></div></div>
+</section>
+
+<section id="page-pick" class="page" hidden><div class="pagehead"><div><h1>Rack Picking</h1><div class="muted">Collect paid items by rack, then print the product sticker</div></div><div class="toolbar"><button class="outline" id="exportRack">Export list CSV</button><button class="outline" id="printRack">Print stickers</button><button class="success" id="printPickAll">Print &amp; mark all picked</button></div></div>
+<div class="panel"><div class="panelhead"><h2>Rack filter</h2><span class="muted tiny" id="rackCount">0 items</span></div><div class="rackbar" id="rackButtons"></div>
+<div class="filters"><input type="search" id="pickSearch" placeholder="Search order, SKU, product or buyer"><select id="pickState"><option value="all">All picking states</option><option value="todo">Not picked</option><option value="partial">Partially picked</option><option value="done">Fully picked</option></select><select id="pickSize"><option value="25">25 / page</option><option value="50" selected>50 / page</option><option value="100">100 / page</option><option value="250">250 / page</option></select><label class="check tiny"><input type="checkbox" id="onlyMulti"> Quantity greater than 1</label></div>
+<div class="tablewrap"><table><thead><tr><th>Order / Buyer</th><th>Product</th><th>Rack / Location</th><th>Qty</th><th>Picked</th><th>Order status</th><th>Shipping</th><th>Purchase date</th><th>Action</th></tr></thead><tbody id="pickRows"></tbody></table></div><div class="pagination"><span class="muted tiny" id="pickSummary"></span><div class="toolbar"><button class="secondary small" id="prevPick">Previous</button><button class="secondary small" id="nextPick">Next</button></div></div></div></section>
+
+<section id="page-checks" class="page" hidden><div class="pagehead"><div><h1>Order Checks</h1><div class="muted">Find payment records without order rows and quantity differences</div></div><button class="outline" id="exportIssues">Export issues CSV</button></div><div class="cards"><div class="card"><div class="ico r">✕</div><div><div class="klabel">Missing order rows</div><div class="kvalue" id="missingCount">0</div><div class="hint">Payment order not found in order file</div></div></div><div class="card"><div class="ico a">≠</div><div><div class="klabel">Quantity mismatches</div><div class="kvalue" id="mismatchCount">0</div><div class="hint">Payment SKU qty differs from order CSV</div></div></div><div class="card"><div class="ico a">?</div><div><div class="klabel">Unmatched payment SKUs</div><div class="kvalue" id="unmatchedCount">0</div><div class="hint">Payment SKU not mapped to an order row</div></div></div><div class="card"><div class="ico g">$</div><div><div class="klabel">Payment rows</div><div class="kvalue" id="paymentCount">0</div><div class="hint">Successful payment records</div></div></div></div><div class="panel"><div class="panelhead"><h2>Exceptions</h2><span class="muted tiny">Review before dispatch</span></div><div id="issueList"></div></div></section>
+
+<section id="page-history" class="page" hidden><div class="pagehead"><div><h1>Pick History</h1><div class="muted">One JSON file per day: <span class="mono">JocelynPaid_History_YYYY-MM-DD.json</span></div></div><div class="toolbar"><button class="outline" id="exportHistory">Export shown as CSV</button><button id="saveTodayBtn">Save today's file</button></div></div>
+<div class="panel"><div class="panelhead"><h2>Daily files</h2><span class="muted tiny">Click a day to filter the log</span></div><div class="tablewrap" style="max-height:260px"><table><thead><tr><th>Date</th><th>Pick lines</th><th>Units</th><th>Orders</th><th>File name</th><th>Status</th><th>Download</th></tr></thead><tbody id="dayRows"></tbody></table></div></div>
+<div class="panel"><div class="filters"><input type="search" id="historySearch" placeholder="Search order, product, rack or operator"><input type="date" id="historyDay" title="Filter by day"><button class="outline small" id="clearDay">All days</button></div><div class="tablewrap"><table><thead><tr><th>Picked at</th><th>Order</th><th>Product</th><th>Rack</th><th>Qty</th><th>Shipping</th><th>Order status</th><th>Purchase date</th><th>Operator</th></tr></thead><tbody id="historyRows"></tbody></table></div><div class="muted tiny" id="historySummary" style="padding-top:10px"></div></div></section>
+
+<section id="page-settings" class="page" hidden><div class="pagehead"><div><h1>Settings &amp; Data</h1><div class="muted">Import files, history storage, sticker design and login</div></div></div>
+
+<div class="panel"><div class="panelhead"><h2>Import files</h2><span class="pill" id="loadPill">Waiting for files</span></div>
+<div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop files or click to browse"><div class="dzi">⇪</div><b>Drop multiple files here</b><div class="muted">or click to browse. You can also drop files anywhere in the app.</div><div class="chips"><span class="pill rj">Order CSV (one or more months)</span><span class="pill rb">Payment CSV</span><span class="pill">Daily history .json</span><span class="pill">Full backup .json</span></div></div>
+<input type="file" id="fileInput" multiple accept=".csv,.json,text/csv,application/json" hidden>
+<div class="staged" id="staged"></div>
+<div class="toolbar" style="margin-top:12px"><button id="processFiles">Import files</button><button class="outline" id="clearStaged">Clear list</button><label class="check tiny" style="margin-left:6px"><input type="checkbox" id="autoImport"> Import automatically after drop</label></div>
+<div id="importMessage" class="statusline">No files added yet.</div>
+<div class="infonote">File type is detected from the column headers. When several files of the same type are added, newer files win for any order number that appears twice. Pick history and picked quantities are never changed by a CSV import.</div></div>
+
+<div class="panel"><div class="panelhead"><h2>Pick history storage</h2><span class="savebadge" id="storageBadge">Browser only</span></div>
+<div class="folderbox"><div class="fi">🗂</div><div class="fx"><b id="folderName">No folder connected</b><div class="muted tiny" id="folderHelp">Connect a folder once and today's history is written to it automatically after every pick.</div></div><div class="toolbar"><button id="connectFolder">Connect folder</button><button class="outline" id="loadFolder">Load history from folder</button></div></div>
+<div class="grid2" style="margin-bottom:10px"><div class="toolbar"><button class="outline" id="saveToday2">Save today's file</button><span class="field"><input type="date" id="dlDay" aria-label="Day to download"></span><button class="outline" id="dlDayBtn">Download that day</button><button class="outline" id="dlAllDays">Download all days</button></div>
+<div class="toolbar" style="justify-content:flex-end"><label class="check tiny"><input type="checkbox" id="autoDownload"> Without a folder: download today's file after each pick</label></div></div>
+<div class="infonote">File name pattern: <b class="mono">JocelynPaid_History_<span id="exToday">YYYY-MM-DD</span>.json</b>. One file per day. With a connected folder (Chrome / Edge) the same file is updated in place after every pick, existing records in it are merged rather than overwritten, and no duplicate downloads appear. Daily files can be dropped back in to restore history and picked quantities.</div></div>
+
+<div class="panel"><div class="panelhead"><h2>Sticker design</h2><button class="outline small" id="testPrint">Test print</button></div>
+<div class="setgrid"><div class="setcol">
+<div class="field"><label for="lbSize">Label size</label><select id="lbSize"><option value="60x40">60 × 40 mm</option><option value="80x40">80 × 40 mm</option><option value="100x50">100 × 50 mm</option><option value="100x75">100 × 75 mm</option></select></div>
+<label class="check"><input type="checkbox" id="lbBarcode"> Barcode of order number</label>
+<label class="check"><input type="checkbox" id="lbBuyer"> Show buyer name</label>
+<label class="check"><input type="checkbox" id="lbBorder"> Print outline border</label>
+<label class="check"><input type="checkbox" id="lbUnit"> One sticker per unit (1/3, 2/3, 3/3)</label>
+<label class="check"><input type="checkbox" id="lbAuto"> Print sticker when an item is marked picked</label>
+<div class="tiny muted">In the print dialog choose your label printer, set margins to None and scale to 100%.</div></div>
+<div class="paper"><div id="labelPreview"></div></div></div></div>
+
+<div class="grid2"><div class="panel"><div class="panelhead"><h2>Backup &amp; data</h2></div><div class="toolbar"><button class="outline" id="exportData">Download full backup</button><button class="danger" id="resetData">Remove imported data</button></div><div class="warningnote">Full backup = orders, payments, picked state, history and settings in one JSON. Daily history files above are the lightweight way to keep records. The login is a convenience, not server-side security.</div><div class="panelhead" style="margin-top:16px"><h2>Data summary</h2></div><div id="dataSummary" class="muted tiny">No files imported.</div></div>
+<div class="panel"><div class="panelhead"><h2>Operator login</h2><span class="muted tiny">Stored locally in this browser</span></div><div class="filters"><input id="newUser" placeholder="New username"><input id="newPass" type="password" placeholder="New password"><button id="saveLogin">Save login</button></div><div class="tiny muted">Default login: operator / operator123. A frontend-only app cannot protect data from someone with access to the browser or source code.</div></div></div>
+</section>
+</div></main></div>
+<input type="file" id="histFile" multiple accept=".json,application/json" hidden>
+<div id="printarea" class="printarea"></div><div id="toast" class="toast" hidden></div>
+<div id="dropveil" class="dropveil"><div>Drop files to import<small>Order CSV · Payment CSV · history JSON · backup JSON</small></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='jocelyn_paid_v1';
+const DEF_LABEL={size:'80x40',border:false,barcode:true,perUnit:false,autoPrint:false,showBuyer:true};
+let db={orders:[],payments:[],history:[],picked:{},dirtyDays:[],autoImport:true,autoDownload:false,label:{...DEF_LABEL},login:{user:'operator',pass:'operator123'}};
+let activeRack='ALL',pickPage=0,histDay='',staged=[],_bd=null,_iss=null,dirHandle=null,folderState='none',lastSaved=null;
+const racks=['J1','J2','J3','J4','J5','J6','J7','J8','B1','B2','B3','B4','B5','B6','B7','B8','B9'];
+const FS_OK=typeof window.showDirectoryPicker==='function';
+const pad=x=>String(x).padStart(2,'0');
+const dayOf=v=>{const d=v instanceof Date?v:new Date(v);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const today=()=>dayOf(new Date());
+const uid=()=>'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fileName=day=>'JocelynPaid_History_'+day+'.json';
+
+/* ---------- storage ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Browser storage is full or blocked. Download a backup now.');return false}}
+function migrate(){db.picked=db.picked||{};db.dirtyDays=db.dirtyDays||[];db.label={...DEF_LABEL,...(db.label||{})};db.history=(db.history||[]).map((h,i)=>{if(!h.id)h.id='h'+(new Date(h.at).getTime()||i)+'_'+i;if(!h.day)h.day=dayOf(h.at);return h});if(!db.v3){db.dirtyDays=[...new Set(db.history.map(h=>h.day))];db.v3=1}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)db={...db,...x}}catch(e){console.warn(e)}migrate()}
+function invalidate(){_bd=null;_iss=null}
+function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3600)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function downloadBlob(name,text,type){const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+
+/* ---------- csv + data ---------- */
+function parseCSV(text){let rows=[],row=[],v='',q=false;for(let i=0;i<text.length;i++){let c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else{if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}}if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}if(!rows.length)return[];let h=rows.shift().map(x=>x.trim().replace(/^\uFEFF/,''));return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))}
+function n(v){let x=Number(String(v??'').replace(/,/g,''));return Number.isFinite(x)?x:0}
+function norm(s){return String(s??'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function rackOf(name,keyword=''){let s=String(name||'')+' '+String(keyword||'');let m=s.match(/(?:^|[_\s])([JB])([1-9])(?=[0-9A-Z])/i);if(!m)m=s.match(/^([JB])([1-9])/i);return m?(m[1]+m[2]).toUpperCase():'Unassigned'}
+function locOf(name,sku){const m=(String(name||'')+' '+String(sku||'')).match(/(?:^|[_\s-])([JB]\d{3}[A-Z]?)(?=$|[\s_-])/i);return m?m[1].toUpperCase():''}
+function skuOf(row){return row['Product Keyword']||row['Product SKU']||''}
+function parseProducts(s){let out=[];String(s||'').split(',').forEach(part=>{let m=part.trim().match(/^(\d+(?:\.\d+)?)\s*x\s*(.+)$/i);if(m)out.push({sku:m[2].trim(),qty:Number(m[1])||0})});return out}
+function eligiblePayments(){return db.payments.filter(p=>String(p.Status).toLowerCase()==='success'&&String(p['Order Number']||'').startsWith('JS'))}
+function buildData(){if(_bd)return _bd;let payments=eligiblePayments(),payMap=new Map();payments.forEach(p=>payMap.set(p['Order Number'],p));let orderGroups=new Map();db.orders.forEach(o=>{let id=o['Order Number'];if(!id||!id.startsWith('JS'))return;if(!orderGroups.has(id))orderGroups.set(id,[]);orderGroups.get(id).push(o)});
+let items=[];orderGroups.forEach((rows,id)=>{let p=payMap.get(id);if(!p)return;let status=String(rows[0].Status||'');if(/cancelled|^shipped$/i.test(status))return;rows.forEach((r,i)=>{let sku=skuOf(r),qty=n(r['Product Qty']);if(!sku||qty<=0)return;let name=r['Product Name']||sku;items.push({id:id+'|'+norm(sku)+'|'+i,order:id,buyer:r['Buyer Name']||p['Buyer Name']||'',sku,name,qty,rack:rackOf(name,sku),loc:locOf(name,sku),status,payment:p.Status,orderStatus:p['Order Status']||status,shippingMethod:p['Shipping Method']||'',purchaseDate:r['Product Purchase Date']||''})})});const ri=r=>{const i=racks.indexOf(r);return i<0?99:i},nc=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});items.sort((a,b)=>ri(a.rack)-ri(b.rack)||(!a.loc-!b.loc)||nc(a.loc,b.loc)||nc(a.name,b.name)||nc(a.order,b.order));return(_bd={items,payments,payMap,orderGroups})}
+function getState(item){let picked=n(db.picked?.[item.id]);return picked>=item.qty?'done':picked>0?'partial':'todo'}
+function getIssues(){if(_iss)return _iss;let {payments,orderGroups}=buildData(),missing=[],mismatch=[],unmatched=[];payments.forEach(p=>{let id=p['Order Number'],rows=orderGroups.get(id);if(!rows){missing.push({order:id,buyer:p['Buyer Name'],detail:'No matching order number in order CSV'});return}let expected=new Map();parseProducts(p.Products).forEach(x=>expected.set(norm(x.sku),(expected.get(norm(x.sku))||0)+x.qty));let actual=new Map();rows.forEach(r=>{let k=norm(skuOf(r));if(k)actual.set(k,(actual.get(k)||0)+n(r['Product Qty']))});expected.forEach((q,k)=>{if(!actual.has(k)){unmatched.push({order:id,sku:k,paid:q,ordered:0,detail:'Payment SKU not found in order CSV'});return}if(actual.get(k)!==q)mismatch.push({order:id,sku:k,paid:q,ordered:actual.get(k),detail:'Quantity differs'})});actual.forEach((q,k)=>{if(!expected.has(k))mismatch.push({order:id,sku:k,paid:0,ordered:q,detail:'Order SKU not listed in payment Products'})})});return(_iss={missing,mismatch,unmatched})}
+
+/* ---------- Code 128 barcode (subset B) ---------- */
+const C128=["11011001100","11001101100","11001100110","10010011000","10010001100","10001001100","10011001000","10011000100","10001100100","11001001000","11001000100","11000100100","10110011100","10011011100","10011001110","10111001100","10011101100","10011100110","11001110010","11001011100","11001001110","11011100100","11001110100","11101101110","11101001100","11100101100","11100100110","11101100100","11100110100","11100110010","11011011000","11011000110","11000110110","10100011000","10001011000","10001000110","10110001000","10001101000","10001100010","11010001000","11000101000","11000100010","10110111000","10110001110","10001101110","10111011000","10111000110","10001110110","11101110110","11010001110","11000101110","11011101000","11011100010","11011101110","11101011000","11101000110","11100010110","11101101000","11101100010","11100011010","11101111010","11001000010","11110001010","10100110000","10100001100","10010110000","10010000110","10000101100","10000100110","10110010000","10110000100","10011010000","10011000010","10000110100","10000110010","11000010010","11001010000","11110111010","11000010100","10001111010","10100111100","10010111100","10010011110","10111100100","10011110100","10011110010","11110100100","11110010100","11110010010","11011011110","11011110110","11110110110","10101111000","10100011110","10001011110","10111101000","10111100010","11110101000","11110100010","10111011110","10111101110","11101011110","11110101110","11010000100","11010010000","11010011100"];
+const C128_STOP='1100011101011';
+function code128Bits(text){text=String(text??'').replace(/[^\x20-\x7E]/g,'');if(!text)return'';let sum=104,bits=C128[104];for(let i=0;i<text.length;i++){const v=text.charCodeAt(i)-32;sum+=v*(i+1);bits+=C128[v]}return bits+C128[sum%103]+C128_STOP}
+function code128SVG(text){const bits=code128Bits(text);if(!bits)return'';const q=10,W=bits.length+q*2;let r='',i=0;while(i<bits.length){if(bits[i]==='1'){let j=i;while(j<bits.length&&bits[j]==='1')j++;r+=`<rect x="${q+i}" y="0" width="${j-i}" height="1"/>`;i=j}else i++}return `<svg viewBox="0 0 ${W} 1" preserveAspectRatio="none" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" fill="#000">${r}</svg>`}
+
+/* ---------- sticker label ---------- */
+function labelDims(){const [w,h]=String(db.label.size||'80x40').split('x').map(Number);return{w:w||80,h:h||40,k:Math.max(.85,Math.min((w||80)/80,(h||40)/40))}}
+function labelHTML(x,opt={}){const L=db.label,{w,h,k}=labelDims(),code=String(x.order||'').replace(/[^A-Za-z0-9\-]/g,''),multi=opt.unit?opt.of>1:x.qty>1,rack=x.rack==='Unassigned'?'--':x.rack;
+return `<div class="label${L.border?' bordered':''}${L.barcode?'':' nobar'}" style="--w:${w}mm;--h:${h}mm;--k:${k.toFixed(3)}"><div class="lb-top"><div class="lb-rack"><span>${esc(rack)}</span>${x.loc?`<em>${esc(x.loc)}</em>`:''}</div><div class="lb-id"><div class="lb-order">${esc(x.order)}</div>${L.showBuyer?`<div class="lb-buyer">${esc(x.buyer||'')}</div>`:''}</div><div class="lb-qty${multi?' multi':''}"><small>${opt.unit?'UNIT':'QTY'}</small><b>${opt.unit?opt.unit+'/'+opt.of:esc(x.qty)}</b></div></div><div class="lb-prod">${esc(x.name)}</div><div class="lb-meta"><span class="sku">${esc(x.sku)}</span><span>${esc([x.shippingMethod,x.purchaseDate].filter(Boolean).join(' · '))}</span></div>${L.barcode?`<div class="lb-bar">${code128SVG(code)}<div class="bt">${esc(code)}</div></div>`:''}</div>`}
+function sampleItem(){return buildData().items[0]||{order:'JS2412345678',name:'J3A Ceramic Mug Blue 350ml with Gift Box',buyer:'Jane Tan',sku:'J3A-MUG-350-BLU',rack:'J3',qty:2,orderStatus:'Paid',shippingMethod:'Standard Delivery',purchaseDate:'2026-12-20'}}
+function renderLabelPreview(){const x=sampleItem(),{w}=labelDims(),box=$('labelPreview');box.innerHTML=labelHTML(x,db.label.perUnit?{unit:1,of:Math.max(1,Math.round(x.qty))}:{});box.firstChild.style.zoom=Math.min(2.6,Math.max(1,(box.parentElement.clientWidth-60)/(w*3.78))).toFixed(2)}
+function printItems(arr){if(!arr.length){toast('No stickers to print');return}const {w,h}=labelDims();let list=[];arr.forEach(x=>{if(db.label.perUnit){const c=Math.max(1,Math.round(x.qty));for(let i=1;i<=c;i++)list.push([x,{unit:i,of:c}])}else list.push([x,{}])});$('pageStyle').textContent=`@page{size:${w}mm ${h}mm;margin:0}`;$('printarea').innerHTML=list.map(([x,o])=>labelHTML(x,o)).join('');window.print()}
+window.addEventListener('afterprint',()=>{$('printarea').innerHTML=''});
+
+/* ---------- picking ---------- */
+function filteredItems(){const {items}=buildData(),search=($('pickSearch').value||'').toLowerCase(),state=$('pickState').value,multi=$('onlyMulti').checked;return items.filter(x=>(activeRack==='ALL'||x.rack===activeRack)&&(!search||[x.order,x.sku,x.name,x.buyer,x.loc].join(' ').toLowerCase().includes(search))&&(!multi||x.qty>1)&&(state==='all'||getState(x)===state))}
+function rackPill(r){return `<span class="pill rackpill ${r[0]==='J'?'rj':r[0]==='B'?'rb':''}">${esc(r)}</span>`}
+function renderPick(){const {items}=buildData(),filtered=filteredItems(),size=Number($('pickSize').value)||50,pages=Math.max(1,Math.ceil(filtered.length/size));pickPage=Math.min(pickPage,pages-1);const slice=filtered.slice(pickPage*size,(pickPage+1)*size);
+const left={};items.forEach(x=>{if(getState(x)!=='done')left[x.rack]=(left[x.rack]||0)+1});const totalLeft=Object.values(left).reduce((a,b)=>a+b,0);
+$('rackButtons').innerHTML=['ALL',...racks,'Unassigned'].map(r=>`<button data-rack="${r}" class="${activeRack===r?'selected':''}">${r}<i>${r==='ALL'?totalLeft:(left[r]||0)}</i></button>`).join('');
+$('rackCount').textContent=`${filtered.length} product lines`;
+$('pickRows').innerHTML=slice.length?slice.map(x=>{const picked=n(db.picked?.[x.id]),st=getState(x);return `<tr class="${st==='done'?'done':''}"><td><b>${esc(x.order)}</b><br><span class="muted">${esc(x.buyer)}</span></td><td><div class="prod">${esc(x.name)}</div><span class="muted mono tiny">${esc(x.sku)}</span></td><td>${rackPill(x.rack)}${x.loc?`<div class="mono" style="font-weight:800;font-size:12px;margin-top:3px">${esc(x.loc)}</div>`:''}</td><td><span class="qty ${x.qty>1?'multi':''}">${x.qty}</span></td><td>${Math.min(picked,x.qty)}/${x.qty} <span class="pill ${st==='done'?'good':st==='partial'?'warn':''}">${st}</span></td><td><span class="pill">${esc(x.orderStatus||'—')}</span></td><td>${esc(x.shippingMethod||'—')}</td><td>${esc(x.purchaseDate||'—')}</td><td style="white-space:nowrap"><button class="small ${st==='done'?'secondary':'success'}" ${st==='done'?'disabled':''} data-act="pick" data-id="${esc(x.id)}">${st==='done'?'Picked':'Mark picked'}</button> <button class="outline small" data-act="sticker" data-id="${esc(x.id)}">Sticker</button></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">No product lines match this rack / filter.</td></tr>';
+$('pickSummary').textContent=`Showing ${filtered.length?pickPage*size+1:0}–${Math.min((pickPage+1)*size,filtered.length)} of ${filtered.length} · Page ${pickPage+1}/${pages}`;$('prevPick').disabled=pickPage===0;$('nextPick').disabled=pickPage>=pages-1;
+const printable=filtered.filter(x=>getState(x)!=='done').length;$('printRack').textContent=`Print stickers (${printable})`;$('printRack').disabled=!printable;$('printPickAll').textContent=`Print & mark all picked (${printable})`;$('printPickAll').disabled=!printable}
+function selectRack(r){activeRack=r;pickPage=0;go('pick')}
+function applyPick(item){const left=item.qty-n(db.picked[item.id]);if(left<=0)return 0;db.picked[item.id]=item.qty;const at=new Date();db.history.push({id:uid(),at:at.toISOString(),day:dayOf(at),order:item.order,name:item.name,sku:item.sku,rack:item.rack,loc:item.loc||'',qty:left,itemId:item.id,buyer:item.buyer,shippingMethod:item.shippingMethod||'',orderStatus:item.orderStatus||'',purchaseDate:item.purchaseDate||'',operator:db.login.user});markDirty(dayOf(at));return left}
+function pickItem(id){const item=buildData().items.find(x=>x.id===id);if(!item)return;const left=applyPick(item);if(!left)return;save();autoSaveDay(today());update();toast(`Marked ${left} unit(s) picked for ${item.order}`);if(db.label.autoPrint)printItems([item])}
+function pickMany(list){let units=0,lines=0;list.forEach(x=>{const l=applyPick(x);if(l){units+=l;lines++}});if(!lines)return;save();autoSaveDay(today(),true);update();toast(`Marked ${lines} line(s) / ${units} unit(s) as picked · history saved`)}
+$('pickRows').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;if(b.dataset.act==='pick')pickItem(b.dataset.id);else{const x=buildData().items.find(a=>a.id===b.dataset.id);if(x)printItems([x])}});
+$('rackButtons').addEventListener('click',e=>{const b=e.target.closest('button[data-rack]');if(b){activeRack=b.dataset.rack;pickPage=0;renderPick()}});
+$('dashRacks').addEventListener('click',e=>{const b=e.target.closest('button[data-rack]');if(b)selectRack(b.dataset.rack)});
+
+/* ---------- history: daily JSON files ---------- */
+function markDirty(day){if(!db.dirtyDays.includes(day))db.dirtyDays.push(day)}
+function clearDirty(day){db.dirtyDays=db.dirtyDays.filter(d=>d!==day);save()}
+function dayRecords(day){return db.history.filter(h=>h.day===day)}
+function dailyPayload(day){const r=dayRecords(day);return{app:'Jocelyn Paid System',type:'daily-history',version:3,date:day,savedAt:new Date().toISOString(),count:r.length,units:r.reduce((s,h)=>s+n(h.qty),0),records:r}}
+function downloadDay(day){const r=dayRecords(day);if(!r.length){toast('No picks recorded on '+day);return false}downloadBlob(fileName(day),JSON.stringify(dailyPayload(day),null,2),'application/json');clearDirty(day);renderSaveBadge();return true}
+function rebuildPicked(){const sum={};db.history.forEach(h=>{if(h.itemId)sum[h.itemId]=(sum[h.itemId]||0)+n(h.qty)});Object.entries(sum).forEach(([k,v])=>{db.picked[k]=Math.max(n(db.picked[k]),v)})}
+function mergeRecords(list){const have=new Set(db.history.map(h=>h.id));let added=0;list.forEach(h=>{if(!h||!h.at)return;if(!h.id)h.id='h'+new Date(h.at).getTime()+'_'+Math.random().toString(36).slice(2,6);if(have.has(h.id))return;if(!h.day)h.day=dayOf(h.at);db.history.push(h);have.add(h.id);added++});if(added){db.history.sort((a,b)=>String(a.at).localeCompare(String(b.at)));rebuildPicked()}return added}
+function daySummaries(){const m=new Map();db.history.forEach(h=>{let d=m.get(h.day);if(!d)m.set(h.day,d={day:h.day,lines:0,units:0,orders:new Set()});d.lines++;d.units+=n(h.qty);d.orders.add(h.order)});return[...m.values()].sort((a,b)=>b.day.localeCompare(a.day))}
+/* folder access (File System Access API) */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('jocelyn_paid',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function folderPerm(req){if(!dirHandle)return false;try{const o={mode:'readwrite'};if(await dirHandle.queryPermission(o)==='granted'){folderState='granted';return true}if(req&&await dirHandle.requestPermission(o)==='granted'){folderState='granted';return true}folderState='prompt'}catch(e){folderState='prompt'}return false}
+async function initFolder(){if(!FS_OK)return;try{dirHandle=await idbGet('dir')||null}catch(e){dirHandle=null}if(dirHandle)await folderPerm(false);renderSaveBadge();renderStorage()}
+async function connectFolder(){if(!FS_OK){toast('This browser cannot write to folders. Use Chrome or Edge, or download the daily file.');return}try{const h=await window.showDirectoryPicker({id:'jocelyn-paid-history',mode:'readwrite'});dirHandle=h;await idbSet('dir',h);folderState='granted';toast('Folder connected: '+h.name);await loadFromFolder(true);await flushDirty(true)}catch(e){if(e.name!=='AbortError')toast('Could not connect folder: '+e.message)}renderSaveBadge();renderStorage()}
+async function readFolderFile(day){try{const fh=await dirHandle.getFileHandle(fileName(day));const j=JSON.parse(await(await fh.getFile()).text());return Array.isArray(j.records)?j.records:[]}catch(e){return[]}}
+async function writeDayToFolder(day){mergeRecords(await readFolderFile(day));const fh=await dirHandle.getFileHandle(fileName(day),{create:true}),w=await fh.createWritable();await w.write(JSON.stringify(dailyPayload(day),null,2));await w.close()}
+async function autoSaveDay(day,force){if(dirHandle&&await folderPerm(true)){try{await writeDayToFolder(day);clearDirty(day);lastSaved=new Date()}catch(e){toast('Folder save failed: '+e.message)}}else if(db.autoDownload||force){downloadDay(day)}renderSaveBadge();renderHistory()}
+async function flushDirty(req){if(!dirHandle||!(await folderPerm(req)))return false;for(const d of [...db.dirtyDays]){if(!dayRecords(d).length){clearDirty(d);continue}try{await writeDayToFolder(d);clearDirty(d);lastSaved=new Date()}catch(e){toast('Folder save failed: '+e.message);return false}}save();renderSaveBadge();update();return true}
+async function loadFromFolder(quiet){if(!dirHandle||!(await folderPerm(true))){if(!quiet)toast('Connect a folder first');return}let files=0,added=0;try{for await(const [name,h] of dirHandle.entries()){if(h.kind==='file'&&/^JocelynPaid_History_\d{4}-\d{2}-\d{2}\.json$/.test(name)){const j=JSON.parse(await(await h.getFile()).text());files++;added+=mergeRecords(j.records||[])}}}catch(e){toast('Could not read folder: '+e.message);return}save();update();if(!quiet||added)toast(`Read ${files} daily file(s), restored ${added} record(s)`)}
+function renderSaveBadge(){const b=$('saveBadge'),s=$('storageBadge'),dirty=db.dirtyDays.filter(d=>dayRecords(d).length).length;let cls='savebadge',txt;if(dirHandle&&folderState==='granted'&&!dirty){cls+=' ok';txt='✓ Saved to folder'+(lastSaved?' · '+pad(lastSaved.getHours())+':'+pad(lastSaved.getMinutes()):'')}else if(dirHandle&&folderState!=='granted'){cls+=' warn';txt='Folder needs permission · click'}else if(dirty){cls+=' warn';txt=`${dirty} day${dirty>1?'s':''} not saved to file · click`}else txt=db.history.length?'✓ History files up to date':'History in browser';b.className=cls;b.textContent=txt;s.className=cls;s.textContent=txt}
+function renderStorage(){$('exToday').textContent=today();$('folderName').textContent=dirHandle?('Folder: '+dirHandle.name):'No folder connected';$('folderHelp').textContent=!FS_OK?'This browser cannot write to a folder. Use Chrome or Edge, or download the daily files manually.':dirHandle?(folderState==='granted'?'Today\'s file is updated automatically after every pick.':'Permission expired. Click "Save today\'s file" or pick an item to allow access again.'):'Connect a folder once and today\'s history is written to it automatically after every pick.';$('connectFolder').textContent=dirHandle?'Change folder':'Connect folder';$('connectFolder').disabled=!FS_OK;$('loadFolder').disabled=!dirHandle}
+async function saveTodayNow(){const d=today();if(!dayRecords(d).length){toast('No picks recorded today yet');return}if(dirHandle&&await folderPerm(true)){try{await writeDayToFolder(d);clearDirty(d);lastSaved=new Date();toast('Saved '+fileName(d)+' to folder');renderSaveBadge();update();return}catch(e){toast('Folder save failed: '+e.message)}}downloadDay(d)}
+$('saveBadge').onclick=async()=>{const dirty=db.dirtyDays.filter(d=>dayRecords(d).length);if(dirHandle&&(dirty.length||folderState!=='granted')){await flushDirty(true)}else if(dirty.length){dirty.forEach(downloadDay)}else go('settings')};
+function renderHistory(){const s=($('historySearch').value||'').toLowerCase(),summ=daySummaries(),dirty=new Set(db.dirtyDays);
+$('dayRows').innerHTML=summ.length?summ.map(d=>`<tr class="${histDay===d.day?'sel':''}" data-day="${d.day}" style="cursor:pointer"><td><b>${d.day}</b>${d.day===today()?' <span class="pill rj">today</span>':''}</td><td>${d.lines}</td><td>${d.units}</td><td>${d.orders.size}</td><td class="mono tiny">${fileName(d.day)}</td><td><span class="pill ${dirty.has(d.day)?'warn':'good'}">${dirty.has(d.day)?'not saved':'saved'}</span></td><td><button class="outline small" data-dl="json" data-day="${d.day}">JSON</button> <button class="outline small" data-dl="csv" data-day="${d.day}">CSV</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No picks recorded yet.</td></tr>';
+const arr=db.history.filter(x=>(!histDay||x.day===histDay)&&[x.order,x.name,x.rack,x.operator,x.sku].join(' ').toLowerCase().includes(s)).slice().reverse();$('historyDay').value=histDay;
+$('historyRows').innerHTML=arr.length?arr.map(h=>`<tr><td>${new Date(h.at).toLocaleString()}</td><td><b>${esc(h.order)}</b></td><td>${esc(h.name)}</td><td>${rackPill(h.rack||'—')}</td><td><span class="qty">${h.qty}</span></td><td>${esc(h.shippingMethod||'—')}</td><td>${esc(h.orderStatus||'—')}</td><td>${esc(h.purchaseDate||'—')}</td><td>${esc(h.operator)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">No matching history.</td></tr>';
+$('historySummary').textContent=`${arr.length} record(s) shown · ${arr.reduce((a,h)=>a+n(h.qty),0)} unit(s) · ${db.history.length} total kept (never deleted automatically)`;historyShown=arr}
+let historyShown=[];
+function historyCSVRows(arr){return arr.map(h=>({picked_at:h.at,day:h.day,order:h.order,product:h.name,sku:h.sku,rack:h.rack,qty_picked:h.qty,buyer:h.buyer||'',shipping:h.shippingMethod,order_status:h.orderStatus,purchase_date:h.purchaseDate,operator:h.operator}))}
+$('dayRows').addEventListener('click',e=>{const b=e.target.closest('button[data-dl]');if(b){e.stopPropagation();const d=b.dataset.day;if(b.dataset.dl==='json')downloadDay(d);else download('JocelynPaid_PickHistory_'+d+'.csv',historyCSVRows(dayRecords(d)));return}const tr=e.target.closest('tr[data-day]');if(tr){histDay=histDay===tr.dataset.day?'':tr.dataset.day;renderHistory()}});
+$('historyDay').onchange=e=>{histDay=e.target.value;renderHistory()};$('clearDay').onclick=()=>{histDay='';renderHistory()};
+$('historySearch').oninput=renderHistory;
+$('exportHistory').onclick=()=>download('JocelynPaid_PickHistory_'+(histDay||'all')+'.csv',historyCSVRows(historyShown));
+$('saveTodayBtn').onclick=saveTodayNow;$('saveToday2').onclick=saveTodayNow;$('connectFolder').onclick=connectFolder;$('loadFolder').onclick=()=>loadFromFolder(false);
+$('dlDayBtn').onclick=()=>{const d=$('dlDay').value;if(!d){toast('Choose a day first');return}downloadDay(d)};
+$('dlAllDays').onclick=()=>{const s=daySummaries();if(!s.length){toast('No history yet');return}s.forEach((d,i)=>setTimeout(()=>downloadDay(d.day),i*350))};
+$('autoDownload').onchange=e=>{db.autoDownload=e.target.checked;save()};
+
+/* ---------- dashboard / checks ---------- */
+function renderIssues(x){let arr=[...x.missing.map(a=>({...a,type:'Missing order',cls:'bad'})),...x.mismatch.map(a=>({...a,type:'Qty mismatch',cls:'warn'})),...x.unmatched.map(a=>({...a,type:'Unmatched SKU',cls:'warn'}))];if(!arr.length)return'<div class="empty">No exceptions found in the imported data.</div>';return `<div class="tablewrap"><table><thead><tr><th>Issue</th><th>Order</th><th>Buyer</th><th>SKU</th><th>Payment qty</th><th>Order qty</th><th>Details</th></tr></thead><tbody>${arr.map(a=>`<tr><td><span class="pill ${a.cls}">${a.type}</span></td><td><b>${esc(a.order)}</b></td><td>${esc(a.buyer||'—')}</td><td class="mono">${esc(a.sku||'—')}</td><td>${a.paid??'—'}</td><td>${a.ordered??'—'}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>`}
+function update(){const {items,payments}=buildData(),issues=getIssues();const total=items.reduce((s,x)=>s+x.qty,0),picked=items.reduce((s,x)=>s+Math.min(n(db.picked?.[x.id]),x.qty),0),td=today(),todayUnits=db.history.filter(h=>h.day===td).reduce((s,h)=>s+n(h.qty),0);
+$('kOrders').textContent=new Set(items.map(x=>x.order)).size;$('kItems').textContent=total;$('kPicked').textContent=picked;$('kToday').textContent=todayUnits;$('kTodayHint').textContent=td;$('kIssues').textContent=issues.missing.length+issues.mismatch.length+issues.unmatched.length;
+const pct=total?Math.round(picked/total*100):0;$('progressText').textContent=pct+'%';$('progressBar').style.width=pct+'%';$('progressBar').className=pct===100&&total?'ok':'';$('progressDesc').textContent=total?`${picked} of ${total} units picked`:'Drop both CSV files anywhere on this page to begin.';$('dataStatus').textContent=items.length?`${items.length} product lines loaded`:'No data loaded';
+const st={};items.forEach(x=>{const r=st[x.rack]||(st[x.rack]={units:0,picked:0});r.units+=x.qty;r.picked+=Math.min(n(db.picked?.[x.id]),x.qty)});
+const tile=r=>{const s=st[r]||{units:0,picked:0},p=s.units?Math.round(s.picked/s.units*100):0;return `<button class="tile ${!s.units?'empty0':''} ${s.units&&s.picked>=s.units?'finished':''}" data-rack="${r}"><div class="tl"><b>${r}</b><span class="tn">${s.picked}/${s.units}</span></div><div class="bar"><span style="width:${p}%"></span></div></button>`};
+$('dashRacks').innerHTML=[...racks,...(st.Unassigned?['Unassigned']:[])].map(tile).join('');
+$('recentPicks').innerHTML=db.history.length?`<div class="tiny">${db.history.slice(-8).reverse().map(h=>`<div style="padding:7px 0;border-bottom:1px solid #eef0f6;display:flex;gap:10px;align-items:center">${rackPill(h.rack||'—')}<div style="flex:1;min-width:0"><b>${esc(h.order)}</b> · ${esc(h.name)}</div><span class="muted">×${h.qty} · ${new Date(h.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')}</div>`:'No picking activity yet.';
+$('missingCount').textContent=issues.missing.length;$('mismatchCount').textContent=issues.mismatch.length;$('unmatchedCount').textContent=issues.unmatched.length;$('paymentCount').textContent=payments.length;$('issueList').innerHTML=renderIssues(issues);
+const rs=db.history.length?` · History: ${db.history.length} records over ${new Set(db.history.map(h=>h.day)).size} day(s)`:'';$('dataSummary').textContent=`Order rows: ${db.orders.length} · Payment rows: ${db.payments.length} · Eligible successful payments: ${payments.length} · Product lines ready for picking: ${items.length}${rs}`;$('loadPill').textContent=db.orders.length&&db.payments.length?'Data loaded':'Waiting for files';$('loadPill').className='pill '+(db.orders.length&&db.payments.length?'good':'');
+renderPick();renderHistory();renderSaveBadge();renderLabelPreview()}
+
+/* ---------- navigation ---------- */
+function go(page){document.querySelectorAll('.page').forEach(x=>x.hidden=true);$('page-'+page).hidden=false;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('topTitle').textContent=({dashboard:'Dashboard',pick:'Rack Picking',checks:'Order Checks',history:'Pick History',settings:'Settings & Data'})[page];if(page==='pick')renderPick();window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+$('sidebarToggle').onclick=()=>{$('app').classList.toggle('sidebar-collapsed');localStorage.setItem('jocelyn_sidebar_collapsed',$('app').classList.contains('sidebar-collapsed')?'1':'0')};
+if(localStorage.getItem('jocelyn_sidebar_collapsed')==='1')$('app').classList.add('sidebar-collapsed');
+$('loginForm').onsubmit=e=>{e.preventDefault();if($('username').value===db.login.user&&$('password').value===db.login.pass){$('login').hidden=true;$('app').hidden=false;update();flushDirty(false)}else toast('Incorrect username or password')};
+$('logout').onclick=async()=>{const dirty=db.dirtyDays.filter(d=>dayRecords(d).length);if(dirty.length){if(dirHandle)await flushDirty(true);else if(confirm('Pick history for '+dirty.join(', ')+' has not been saved to a daily file. Download it now?'))dirty.forEach(downloadDay)}$('app').hidden=true;$('login').hidden=false};
+window.addEventListener('beforeunload',e=>{if(!dirHandle&&db.dirtyDays.some(d=>dayRecords(d).length)){e.preventDefault();e.returnValue=''}});
+
+/* ---------- multi-file import ---------- */
+const KIND={order:['Order CSV','rj'],payment:['Payment CSV','rb'],history:['Daily history','good'],backup:['Full backup','warn'],unknown:['Not recognised','bad'],ignore:['Ignored','']};
+async function stageFiles(fileList){const files=[...fileList];if(!files.length)return;for(const f of files){const key=f.name+'|'+f.size+'|'+f.lastModified;if(staged.some(s=>s.key===key)){toast('Already added: '+f.name);continue}const s={key,name:f.name,size:f.size,mod:f.lastModified,kind:'unknown',rows:0,note:'',data:null,all:null};try{const text=await f.text();if(/\.json$/i.test(f.name)||/json/.test(f.type)){const j=JSON.parse(text);if(j&&j.type==='daily-history'&&Array.isArray(j.records)){s.kind='history';s.data=j.records;s.rows=j.records.length;s.note=j.date||''}else if(j&&(j.db||(Array.isArray(j.orders)&&Array.isArray(j.history)))){s.kind='backup';s.data=j.db||j;s.rows=(s.data.history||[]).length;s.note='backup'}else s.note='Unrecognised JSON'}else{const rows=parseCSV(text),h=rows.length?Object.keys(rows[0]):[],has=k=>h.includes(k);s.all=rows.filter(r=>String(r['Order Number']||'').startsWith('JS'));if(has('Order Number')&&has('Product Name')&&has('Product Qty'))s.kind='order';else if(has('Order Number')&&has('Status')&&has('Products'))s.kind='payment';else s.note='Expected columns not found';s.data=s.all;s.rows=s.all.length;if(s.kind!=='unknown'&&!s.rows){s.note='No JS order numbers found';}}}catch(e){s.note='Could not read: '+e.message}staged.push(s)}$('fileInput').value='';renderStaged();if(db.autoImport)await processStaged(true)}
+function renderStaged(){$('staged').innerHTML=staged.map((s,i)=>{const [lbl,cls]=KIND[s.kind];const csv=s.kind==='order'||s.kind==='payment'||s.kind==='unknown'||s.kind==='ignore';return `<div class="sfile"><div style="min-width:0"><div class="nm" title="${esc(s.name)}">${esc(s.name)}</div><div class="tiny muted">${(s.size/1024).toFixed(1)} KB${s.rows?' · '+s.rows+' rows':''}${s.note?' · '+esc(s.note):''}</div></div><span class="pill ${cls}">${lbl}</span>${csv?`<select data-i="${i}" aria-label="File type"><option value="order"${s.kind==='order'?' selected':''}>Order CSV</option><option value="payment"${s.kind==='payment'?' selected':''}>Payment CSV</option><option value="ignore"${s.kind==='ignore'||s.kind==='unknown'?' selected':''}>Ignore</option></select>`:'<span></span>'}<button class="outline small" data-rm="${i}" aria-label="Remove">✕</button></div>`}).join('')}
+$('staged').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){staged.splice(Number(b.dataset.rm),1);renderStaged()}});
+$('staged').addEventListener('change',e=>{const sel=e.target.closest('select[data-i]');if(sel){staged[Number(sel.dataset.i)].kind=sel.value;renderStaged()}});
+function mergeFiles(list){const files=list.slice().sort((a,b)=>a.mod-b.mod),m=new Map();files.forEach((f,fi)=>{f.data.forEach(r=>{const id=r['Order Number'],e=m.get(id);if(!e||e.fi<fi)m.set(id,{fi,rows:[r]});else e.rows.push(r)})});return[...m.values()].flatMap(e=>e.rows)}
+function setMsg(t,c){$('importMessage').textContent=t;$('importMessage').className='statusline '+(c||'')}
+async function processStaged(auto){const ready=staged.filter(s=>['order','payment','history','backup'].includes(s.kind));if(!ready.length){if(!auto)toast('Add files first');return}const O=ready.filter(s=>s.kind==='order'),P=ready.filter(s=>s.kind==='payment'),H=ready.filter(s=>s.kind==='history'),B=ready.filter(s=>s.kind==='backup'),done=[],msg=[];
+try{
+if(B.length){const b=B[B.length-1];if(confirm(`Restore full backup "${b.name}"? Current imported data, picked state and history will be merged with / replaced by the backup.`)){const keepHist=db.history;db={...db,...b.data};db.history=Array.isArray(b.data.history)?b.data.history:[];migrate();mergeRecords(keepHist);invalidate();db.dirtyDays=[...new Set(db.history.map(h=>h.day))];save();msg.push('backup restored');done.push(...B)}}
+if(H.length){let added=0;H.forEach(s=>{added+=mergeRecords(s.data);done.push(s)});[...new Set(H.flatMap(s=>s.data.map(r=>r&&r.day||(r&&r.at?dayOf(r.at):null)).filter(Boolean)))].forEach(markDirty);msg.push(`${added} history record(s) merged`)}
+if(O.length||P.length){const newO=O.length?mergeFiles(O):db.orders,newP=P.length?mergeFiles(P):db.payments;
+if(O.length&&!O.some(s=>s.rows)||P.length&&!P.some(s=>s.rows))throw Error('A file has no usable rows (order numbers must start with JS).');
+if(!newO.length||!newP.length){msg.push('waiting for the '+(newO.length?'Payment':'Order')+' CSV')}else{db.orders=newO;db.payments=newP;invalidate();save();done.push(...O,...P);msg.push(`${O.length?O.length+' order file(s) → '+newO.length+' order rows':''}${O.length&&P.length?', ':''}${P.length?P.length+' payment file(s) → '+newP.length+' payment rows':''}`)}}
+staged=staged.filter(s=>!done.includes(s));renderStaged();update();
+const pending=msg.some(x=>x.startsWith('waiting'));setMsg(msg.join(' · ')||'Nothing to import.',pending?'':'ok');if(done.length){toast('Import complete');if(dirHandle)flushDirty(false)}
+}catch(err){setMsg('Import failed: '+err.message,'err');toast('Import failed: '+err.message)}}
+$('processFiles').onclick=()=>processStaged(false);
+$('clearStaged').onclick=()=>{staged=[];renderStaged();setMsg('No files added yet.')};
+$('autoImport').onchange=e=>{db.autoImport=e.target.checked;save()};
+const dz=$('dropzone');dz.onclick=()=>$('fileInput').click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click()}};
+$('fileInput').onchange=e=>stageFiles(e.target.files);
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,()=>dz.classList.remove('drag')));
+let dragDepth=0;const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+window.addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();if(!$('app').hidden){dragDepth++;$('dropveil').classList.add('show')}});
+window.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+window.addEventListener('dragleave',e=>{if(!hasFiles(e))return;dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$('dropveil').classList.remove('show')});
+window.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragDepth=0;$('dropveil').classList.remove('show');if($('app').hidden)return;go('settings');stageFiles(e.dataTransfer.files)});
+
+/* ---------- exports, backup, settings ---------- */
+function csvCell(v){return'"'+String(v??'').replace(/"/g,'""')+'"'}
+function download(name,rows){if(!rows.length){toast('Nothing to export');return}let keys=[...new Set(rows.flatMap(r=>Object.keys(r)))],csv=[keys.map(csvCell).join(','),...rows.map(r=>keys.map(k=>csvCell(r[k])).join(','))].join('\r\n');downloadBlob(name,'\ufeff'+csv,'text/csv;charset=utf-8')}
+$('printPickAll').onclick=()=>{const list=filteredItems().filter(x=>getState(x)!=='done');if(!list.length)return;printItems(list);setTimeout(()=>{if(confirm(`Stickers sent to printer.\n\nMark all ${list.length} printed line(s) as picked?`))pickMany(list)},300)};
+$('printRack').onclick=()=>printItems(filteredItems().filter(x=>getState(x)!=='done'));
+$('exportRack').onclick=()=>download('rack-picking-'+activeRack+'-'+today()+'.csv',filteredItems().map(x=>({order:x.order,buyer:x.buyer,product:x.name,sku:x.sku,rack:x.rack,location:x.loc,quantity:x.qty,picked:n(db.picked?.[x.id]),status:getState(x)})));
+$('exportIssues').onclick=()=>{let x=getIssues();download('order-checks-'+today()+'.csv',[...x.missing.map(a=>({type:'Missing order',...a})),...x.mismatch.map(a=>({type:'Qty mismatch',...a})),...x.unmatched.map(a=>({type:'Unmatched SKU',...a}))])};
+$('pickSearch').oninput=()=>{pickPage=0;renderPick()};$('pickState').onchange=()=>{pickPage=0;renderPick()};$('pickSize').onchange=()=>{pickPage=0;renderPick()};$('onlyMulti').onchange=()=>{pickPage=0;renderPick()};$('prevPick').onclick=()=>{pickPage--;renderPick()};$('nextPick').onclick=()=>{pickPage++;renderPick()};
+$('saveLogin').onclick=()=>{let u=$('newUser').value.trim(),p=$('newPass').value;if(!u||!p){toast('Enter both a username and password');return}db.login={user:u,pass:p};save();$('newUser').value='';$('newPass').value='';toast('Local login updated')};
+function downloadBackup(){const now=new Date(),name='JocelynPaid_Backup_'+dayOf(now)+'_'+pad(now.getHours())+'-'+pad(now.getMinutes())+'-'+pad(now.getSeconds())+'.json';downloadBlob(name,JSON.stringify({app:'Jocelyn Paid System',version:3,backupDate:now.toISOString(),db},null,2),'application/json');toast('Backup downloaded: '+name)}
+$('exportData').onclick=downloadBackup;
+$('resetData').onclick=()=>{if(confirm('Remove imported order and payment files? Pick history and picked state are kept.')){db.orders=[];db.payments=[];invalidate();save();update();setMsg('Imported data removed.');toast('Data removed')}};
+const lbMap={lbSize:'size',lbBarcode:'barcode',lbBuyer:'showBuyer',lbBorder:'border',lbUnit:'perUnit',lbAuto:'autoPrint'};
+Object.entries(lbMap).forEach(([id,k])=>{$(id).onchange=e=>{db.label[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();renderLabelPreview()}});
+$('testPrint').onclick=()=>printItems([sampleItem()]);
+function syncSettingsUI(){Object.entries(lbMap).forEach(([id,k])=>{const el=$(id);if(el.type==='checkbox')el.checked=!!db.label[k];else el.value=db.label[k]});$('autoImport').checked=!!db.autoImport;$('autoDownload').checked=!!db.autoDownload;$('dlDay').value=today()}
+
+load();syncSettingsUI();renderStorage();initFolder();$('app').hidden=true;
+</script></body></html>
