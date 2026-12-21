@@ -249,8 +249,9 @@ function downloadBlob(name,text,type){const blob=new Blob([text],{type}),url=URL
 function parseCSV(text){let rows=[],row=[],v='',q=false;for(let i=0;i<text.length;i++){let c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else{if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}}if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}if(!rows.length)return[];let h=rows.shift().map(x=>x.trim().replace(/^\uFEFF/,''));return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))}
 function n(v){let x=Number(String(v??'').replace(/,/g,''));return Number.isFinite(x)?x:0}
 function norm(s){return String(s??'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function rackOf(name,keyword=''){let s=String(name||'')+' '+String(keyword||'');let m=s.match(/(?:^|[_\s])([JB])([1-9])(?=[0-9A-Z])/i);if(!m)m=s.match(/^([JB])([1-9])/i);return m?(m[1]+m[2]).toUpperCase():'Unassigned'}
-function locOf(name,sku){const m=(String(name||'')+' '+String(sku||'')).match(/(?:^|[_\s-])([JB]\d{3}[A-Z]?)(?=$|[\s_-])/i);return m?m[1].toUpperCase():''}
+function tailOf(name){const p=String(name||'').split('_');return p.length>=3?p.slice(2).join('_'):''}
+function rackOf(name,keyword=''){const loc=locOf(name,keyword);if(loc)return loc.slice(0,2);const t=tailOf(name),src=t||(String(name||'')+' '+String(keyword||''));let m=src.match(/(?:^|[\s_-])([JB])([1-9])(?=[0-9A-Z])/i);if(!m&&!t)m=src.match(/^([JB])([1-9])/i);return m?(m[1]+m[2]).toUpperCase():'Unassigned'}
+function locOf(name,sku){const re=/(?:^|[\s_-])([JB]\d{3}[A-Z]?)(?=$|[\s_-])/i,t=tailOf(name),m=(t||(String(name||'')+' '+String(sku||''))).match(re);return m?m[1].toUpperCase():''}
 function fieldOf(row,re){if(!row)return'';const k=Object.keys(row).find(k=>re.test(k));return k?String(row[k]||''):''}
 function ruleText(remark){const t=String(remark||'').toLowerCase();if(!t)return'';for(const r of db.rules){if(r.match&&t.includes(String(r.match).toLowerCase()))return r.out||''}return''}
 function skuOf(row){return row['Product Keyword']||row['Product SKU']||''}
