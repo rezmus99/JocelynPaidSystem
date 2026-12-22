@@ -116,7 +116,7 @@ td .prod{font-weight:700;font-size:13px}
 .lb-rack em{font-style:normal;font-size:calc(7.5pt*var(--k));font-weight:800;letter-spacing:.04em;margin-top:calc(.4mm*var(--k))}.lb-rack{background:#000;color:#fff;min-width:calc(15mm*var(--k));padding:0 calc(1.5mm*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:calc(19pt*var(--k));letter-spacing:.02em;border-radius:calc(1.3mm*var(--k));line-height:1}
 .lb-id{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(.4mm*var(--k))}
 .lb-order{font-size:calc(11pt*var(--k));font-weight:900;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05}
-.lb-buyer{font-size:calc(7.5pt*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.lb-buyer{font-size:calc(10pt*var(--k));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .lb-qty{flex:none;min-width:calc(13mm*var(--k));border:calc(.45mm*var(--k)) solid #000;border-radius:calc(1.3mm*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0 calc(1mm*var(--k))}
 .lb-qty small{font-size:calc(5pt*var(--k));font-weight:800;letter-spacing:.12em}.lb-qty b{font-size:calc(17pt*var(--k));font-weight:900}
 .lb-qty.wide b{font-size:calc(11pt*var(--k))}.lb-qty.multi{background:#000;color:#fff}
@@ -273,7 +273,7 @@ function labelDims(){const [w,h]=String(db.label.size||'80x40').split('x').map(N
 function tagOf(x){const t=(x.shippingMethod||'')+' '+(x.orderStatus||'')+' '+(x.status||''),base=/ship\s*-?\s*later/i.test(t)?'SHIP LATER':/self\s*-?\s*pick\s*-?\s*up/i.test(t)?'SELF PICK-UP':'';return[ruleText(x.remark),base].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ')}
 function tagPt(t){return t.length>12?Math.max(5.2,8.5*12/t.length).toFixed(2):8.5}
 function isLater(x){return !!tagOf(x)}
-function seqText(x,unit){const q=Math.max(1,Math.round(x.qty)),t=Math.round(x.total||x.qty),a=Math.round(x.seq||1);return unit?(a+unit-1)+'/'+t:q===1?a+'/'+t:a+'-'+(a+q-1)+'/'+t}
+function seqText(x,unit){const q=Math.max(1,Math.round(x.qty)),t=Math.round(x.total||x.qty),a=Math.round(x.seq||1);return (unit?1:q)+'/'+t}
 function labelHTML(x,opt={}){const L=db.label,{w,h,k}=labelDims(),code=String(x.order||'').replace(/[^A-Za-z0-9\-]/g,''),multi=(x.total||x.qty)>1,st=seqText(x,opt.unit),rack=x.rack==='Unassigned'?'--':x.rack;
 return `<div class="label${L.border?' bordered':''}${L.barcode?'':' nobar'}" style="--w:${w}mm;--h:${h}mm;--k:${k.toFixed(3)}"><div class="lb-top"><div class="lb-rack"><span>${esc(rack)}</span>${x.loc?`<em>${esc(x.loc)}</em>`:''}</div><div class="lb-id"><div class="lb-order">${esc(x.order)}</div>${L.showBuyer?`<div class="lb-buyer">${esc(x.buyer||'')}</div>`:''}</div><div class="lb-qty${multi?' multi':''}${st.length>5?' wide':''}"><small>ITEM</small><b>${esc(st)}</b></div></div><div class="lb-prod">${esc(x.name)}</div><div class="lb-meta"><span class="sku">${esc(x.sku)}</span><span class="later" style="font-size:calc(${tagPt(tagOf(x))}pt*var(--k))">${esc(tagOf(x))}</span></div>${L.barcode?`<div class="lb-bar">${code128SVG(code)}<div class="bt">${esc(code)}</div></div>`:''}</div>`}
 function sampleItem(){return buildData().items[0]||{order:'JS2412345678',name:'J3A Ceramic Mug Blue 350ml with Gift Box',buyer:'Jane Tan',sku:'J3A-MUG-350-BLU',rack:'J3',qty:2,orderStatus:'Paid',shippingMethod:'Standard Delivery',purchaseDate:'2026-12-20'}}
