@@ -205,6 +205,8 @@ td .prod{font-weight:700;font-size:13px}
 <div class="setgrid"><div class="setcol">
 <div class="field"><label for="lbSize">Label size</label><select id="lbSize"><option value="60x40">60 × 40 mm</option><option value="80x40">80 × 40 mm</option><option value="100x50">100 × 50 mm</option><option value="100x75">100 × 75 mm</option></select></div>
 <label class="check"><input type="checkbox" id="lbBarcode"> Barcode of order number</label>
+<label class="check"><input type="checkbox" id="lbStrip"> Remove prefix from barcode (number only)</label>
+<div class="field"><label for="lbPrefix">Prefix to remove</label><input id="lbPrefix" placeholder="JS21-OR-" style="padding:9px 11px;border:1px solid var(--line);border-radius:10px"></div>
 <label class="check"><input type="checkbox" id="lbBuyer"> Show buyer name</label>
 <label class="check"><input type="checkbox" id="lbBorder"> Print outline border</label>
 <label class="check"><input type="checkbox" id="lbUnit"> One sticker per unit (each gets its own item number)</label>
@@ -225,7 +227,7 @@ td .prod{font-weight:700;font-size:13px}
 <script>
 const $=id=>document.getElementById(id);
 const KEY='jocelyn_paid_v1';
-const DEF_LABEL={size:'80x40',border:false,barcode:true,perUnit:false,autoPrint:false,showBuyer:true};
+const DEF_LABEL={stripPrefix:false,prefix:'JS21-OR-',size:'80x40',border:false,barcode:true,perUnit:false,autoPrint:false,showBuyer:true};
 const DEF_RULES=[{match:'PACKB4',out:'ALREADY PACK BEFORE'},{match:'Hold',out:'ON HOLD'},{match:'ON HOLD',out:'ON HOLD'},{match:'COMBINE',out:'COMBINE'}];
 let db={orders:[],payments:[],history:[],picked:{},dirtyDays:[],autoImport:true,autoDownload:false,label:{...DEF_LABEL},login:{user:'operator',pass:'operator123'}};
 let activeRack='ALL',pickPage=0,histDay='',staged=[],_bd=null,_iss=null,dirHandle=null,folderState='none',lastSaved=null;
@@ -267,7 +269,7 @@ function getIssues(){if(_iss)return _iss;let {payments,orderGroups}=buildData(),
 /* ---------- Code 128 barcode (subset B) ---------- */
 const C128=["11011001100","11001101100","11001100110","10010011000","10010001100","10001001100","10011001000","10011000100","10001100100","11001001000","11001000100","11000100100","10110011100","10011011100","10011001110","10111001100","10011101100","10011100110","11001110010","11001011100","11001001110","11011100100","11001110100","11101101110","11101001100","11100101100","11100100110","11101100100","11100110100","11100110010","11011011000","11011000110","11000110110","10100011000","10001011000","10001000110","10110001000","10001101000","10001100010","11010001000","11000101000","11000100010","10110111000","10110001110","10001101110","10111011000","10111000110","10001110110","11101110110","11010001110","11000101110","11011101000","11011100010","11011101110","11101011000","11101000110","11100010110","11101101000","11101100010","11100011010","11101111010","11001000010","11110001010","10100110000","10100001100","10010110000","10010000110","10000101100","10000100110","10110010000","10110000100","10011010000","10011000010","10000110100","10000110010","11000010010","11001010000","11110111010","11000010100","10001111010","10100111100","10010111100","10010011110","10111100100","10011110100","10011110010","11110100100","11110010100","11110010010","11011011110","11011110110","11110110110","10101111000","10100011110","10001011110","10111101000","10111100010","11110101000","11110100010","10111011110","10111101110","11101011110","11110101110","11010000100","11010010000","11010011100"];
 const C128_STOP='1100011101011';
-function code128Bits(text){text=String(text??'').replace(/[^\x20-\x7E]/g,'');if(!text)return'';let sum=104,bits=C128[104];for(let i=0;i<text.length;i++){const v=text.charCodeAt(i)-32;sum+=v*(i+1);bits+=C128[v]}return bits+C128[sum%103]+C128_STOP}
+function code128Bits(text){text=String(text??'').replace(/[^\x20-\x7E]/g,'');if(!text)return'';if(/^\d{4,}$/.test(text)&&text.length%2===0){let sum=105,bits=C128[105];for(let i=0;i<text.length;i+=2){const v=Number(text.slice(i,i+2));sum+=v*(i/2+1);bits+=C128[v]}return bits+C128[sum%103]+C128_STOP}let sum=104,bits=C128[104];for(let i=0;i<text.length;i++){const v=text.charCodeAt(i)-32;sum+=v*(i+1);bits+=C128[v]}return bits+C128[sum%103]+C128_STOP}
 function code128SVG(text){const bits=code128Bits(text);if(!bits)return'';const q=10,W=bits.length+q*2;let r='',i=0;while(i<bits.length){if(bits[i]==='1'){let j=i;while(j<bits.length&&bits[j]==='1')j++;r+=`<rect x="${q+i}" y="0" width="${j-i}" height="1"/>`;i=j}else i++}return `<svg viewBox="0 0 ${W} 1" preserveAspectRatio="none" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" fill="#000">${r}</svg>`}
 
 /* ---------- sticker label ---------- */
@@ -276,7 +278,8 @@ function tagOf(x){const t=(x.shippingMethod||'')+' '+(x.orderStatus||'')+' '+(x.
 function tagPt(t){return t.length>12?9.5:12.5}
 function isLater(x){return !!tagOf(x)}
 function seqText(x,unit){const q=Math.max(1,Math.round(x.qty)),t=Math.round(x.total||1),a=Math.round(x.seq||1);return (unit?1:q)+'/'+t}
-function labelHTML(x,opt={}){const L=db.label,{w,h,k}=labelDims(),code=String(x.order||'').replace(/[^A-Za-z0-9\-]/g,''),multi=(x.total||1)>1||x.qty>1,st=seqText(x,opt.unit),rack=x.rack==='Unassigned'?'--':x.rack;
+function barcodeText(order){let raw=String(order||'');const L=db.label,pf=String(L.prefix||'');if(L.stripPrefix&&pf&&raw.toUpperCase().startsWith(pf.toUpperCase())&&raw.length>pf.length)raw=raw.slice(pf.length);return raw.replace(/[^A-Za-z0-9\-]/g,'')}
+function labelHTML(x,opt={}){const L=db.label,{w,h,k}=labelDims(),code=barcodeText(x.order),multi=(x.total||1)>1||x.qty>1,st=seqText(x,opt.unit),rack=x.rack==='Unassigned'?'--':x.rack;
 return `<div class="label${L.border?' bordered':''}${L.barcode?'':' nobar'}" style="--w:${w}mm;--h:${h}mm;--k:${k.toFixed(3)}"><div class="lb-top"><div class="lb-rack"><span>${esc(rack)}</span>${x.loc?`<em>${esc(x.loc)}</em>`:''}</div><div class="lb-id"><div class="lb-order">${esc(x.order)}</div>${L.showBuyer?`<div class="lb-buyer">${esc(x.buyer||'')}</div>`:''}</div><div class="lb-qty${multi?' multi':''}${st.length>5?' wide':''}"><small>ITEM</small><b>${esc(st)}</b></div></div><div class="lb-prod">${esc(x.name)}</div><div class="lb-meta"><span class="sku">${esc(x.sku)}</span><span class="later" style="font-size:calc(${tagPt(tagOf(x))}pt*var(--k))">${esc(tagOf(x))}</span></div>${L.barcode?`<div class="lb-bar">${code128SVG(code)}<div class="bt">${esc(code)}</div></div>`:''}</div>`}
 function sampleItem(){return buildData().items[0]||{order:'JS2412345678',name:'J3A Ceramic Mug Blue 350ml with Gift Box',buyer:'Jane Tan',sku:'J3A-MUG-350-BLU',rack:'J3',qty:2,orderStatus:'Paid',shippingMethod:'Standard Delivery',purchaseDate:'2026-12-20'}}
 function renderLabelPreview(){const x=sampleItem(),{w}=labelDims(),box=$('labelPreview');box.innerHTML=labelHTML(x,db.label.perUnit?{unit:1,of:Math.max(1,Math.round(x.qty))}:{});box.firstChild.style.zoom=Math.min(2.6,Math.max(1,(box.parentElement.clientWidth-60)/(w*3.78))).toFixed(2)}
@@ -426,8 +429,8 @@ $('saveLogin').onclick=()=>{let u=$('newUser').value.trim(),p=$('newPass').value
 function downloadBackup(){const now=new Date(),name='JocelynPaid_Backup_'+dayOf(now)+'_'+pad(now.getHours())+'-'+pad(now.getMinutes())+'-'+pad(now.getSeconds())+'.json';downloadBlob(name,JSON.stringify({app:'Jocelyn Paid System',version:3,backupDate:now.toISOString(),db},null,2),'application/json');toast('Backup downloaded: '+name)}
 $('exportData').onclick=downloadBackup;
 $('resetData').onclick=()=>{if(confirm('Remove imported order and payment files? Pick history and picked state are kept.')){db.orders=[];db.payments=[];invalidate();save();update();setMsg('Imported data removed.');toast('Data removed')}};
-const lbMap={lbSize:'size',lbBarcode:'barcode',lbBuyer:'showBuyer',lbBorder:'border',lbUnit:'perUnit',lbAuto:'autoPrint'};
-Object.entries(lbMap).forEach(([id,k])=>{$(id).onchange=e=>{db.label[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();renderLabelPreview()}});
+const lbMap={lbSize:'size',lbBarcode:'barcode',lbStrip:'stripPrefix',lbPrefix:'prefix',lbBuyer:'showBuyer',lbBorder:'border',lbUnit:'perUnit',lbAuto:'autoPrint'};
+Object.entries(lbMap).forEach(([id,k])=>{$(id).oninput=$(id).onchange=e=>{db.label[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();renderLabelPreview()}});
 $('testPrint').onclick=()=>printItems([sampleItem()]);
 function syncSettingsUI(){Object.entries(lbMap).forEach(([id,k])=>{const el=$(id);if(el.type==='checkbox')el.checked=!!db.label[k];else el.value=db.label[k]});$('autoImport').checked=!!db.autoImport;$('autoDownload').checked=!!db.autoDownload;$('dlDay').value=today()}
 
